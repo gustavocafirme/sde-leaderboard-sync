@@ -225,6 +225,12 @@ async function processAndSyncLeaderboardsAndRatings() {
         const mapsPlayed = Object.keys(playerTracks).length;
         const totalPrestigePoints = computePlayerPrestigePoints(playerTracks);
 
+        let sumOfCScore = 0;
+        for (const trackIdx in playerTracks) {
+            sumOfCScore += (playerTracks[trackIdx] && playerTracks[trackIdx].cScore) || 0.0;
+        }
+        const cSsrContribution = mapsPlayed > 0 ? (sumOfCScore / totalTracks) : 0.0;
+
         if (rating) {
             playerRowsToUpsert.push({
                 steam_id: steamId,
@@ -232,6 +238,7 @@ async function processAndSyncLeaderboardsAndRatings() {
                 ssr: rating.ssr,
                 ssr_w: rating.ssrW,
                 ssr_fi: fiRating ? fiRating.ssrFi : 0.0,
+                c_ssr_contribution: cSsrContribution,
                 country_id: bestCountryId,
                 maps_played: mapsPlayed,
                 prestige_points: totalPrestigePoints,
